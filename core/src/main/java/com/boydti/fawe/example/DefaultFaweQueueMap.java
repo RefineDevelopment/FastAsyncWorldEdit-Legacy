@@ -107,7 +107,12 @@ public class DefaultFaweQueueMap implements IFaweQueueMap {
 
     @Override
     public int size() {
+        // next() removes entries before applying their chunks, and holds this lock
+        // until the writes and end callbacks finish. A flush must not observe an
+        // empty map during that interval and start the next edit prematurely.
+        synchronized (blocks) {
         return blocks.size();
+    }
     }
 
     private FaweChunk getNewFaweChunk(int cx, int cz) {
