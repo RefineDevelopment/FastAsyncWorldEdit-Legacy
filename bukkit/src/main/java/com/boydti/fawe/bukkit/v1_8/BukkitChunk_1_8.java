@@ -54,12 +54,23 @@ public class BukkitChunk_1_8 extends CharFaweChunk<Chunk, BukkitQueue18R3> {
 
     @Override
     public Chunk getNewChunk() {
+        World world = getParent().getWorld();
+        if (world == null) {
         return Bukkit.getWorld(getParent().getWorldName()).getChunkAt(getX(), getZ());
+    }
+        net.minecraft.server.v1_8_R3.Chunk nmsChunk = getParent().getCachedChunk(world, getX(), getZ());
+        if (nmsChunk == null) {
+            nmsChunk = getParent().loadChunk(world, getX(), getZ(), true);
+        }
+        return nmsChunk.bukkitChunk;
     }
 
     @Override
     public void start() {
-        getChunk().load(true);
+        Chunk chunk = getChunk();
+        if (!chunk.isLoaded()) {
+            chunk.load(true);
+        }
     }
 
     @Override
